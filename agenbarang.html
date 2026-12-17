@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123c35">
+<title>AGEN BARANG — Daftar Harga</title>
+<style>
+:root{--green:#123c35;--green2:#1d5a4e;--cream:#f5f3ec;--ink:#182522;--muted:#66736e;--line:#dfe5df;--white:#fff;--red:#b33b36}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:var(--green);color:white;padding:22px 18px}
+.wrap{max-width:1050px;margin:auto;padding:0 16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:850;letter-spacing:.08em}.tag{color:#c8ddd5;font-size:13px}
+main{padding:24px 0 42px}.intro{display:flex;justify-content:space-between;gap:18px;align-items:end;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:clamp(24px,4vw,34px);margin:0 0 4px}.sub{color:var(--muted);margin:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:650;cursor:pointer;background:var(--green);color:white}
+button:hover,.btn:hover{filter:brightness(1.1)}button.secondary{background:#e5ebe5;color:var(--green)}button.danger{background:#f8e6e4;color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:16px}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:4px}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px 0}
+input,textarea{width:100%;border:1px solid #ccd6ce;border-radius:9px;padding:11px 12px;font:inherit;background:white;color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid #a8c9bb;border-color:var(--green2)}
+.search{max-width:420px;flex:1}
+.tablewrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:15px}
+table{border-collapse:collapse;width:100%;min-width:680px}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;background:#fafbf9}
+tr:last-child td{border-bottom:0}.itemphoto{width:54px;height:54px;object-fit:cover;border-radius:9px;background:#edf1ed}
+.itemname{font-weight:700}.muted{color:var(--muted);font-size:13px}.price{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{text-align:center;padding:42px 18px;color:var(--muted)}
+.empty strong{display:block;color:var(--ink);font-size:17px;margin-bottom:5px}
+footer{background:#e9eee8;padding:22px 16px;text-align:center;color:var(--muted);font-size:14px}
+footer strong{color:var(--green)}
+.modal{position:fixed;inset:0;background:#10221fc2;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal.show{display:flex}.dialog{background:white;width:min(100%,520px);max-height:92vh;overflow:auto;border-radius:17px;padding:20px;box-shadow:0 20px 60px #0003}
+.dialog h2{margin:0 0 14px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-bottom:12px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+.full{grid-column:1/-1}.dialogactions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.preview{width:100px;height:100px;object-fit:cover;border-radius:10px;background:#edf1ed;margin-top:8px;display:none}
+.note{background:#f4f7f3;padding:11px;border-radius:9px;color:var(--muted);font-size:12px;margin-top:14px}
+@media(max-width:560px){.stats{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.intro{align-items:start}.actions{width:100%}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div><div class="brand">AGEN BARANG</div><div class="tag">Daftar harga & informasi barang</div></div><div class="tag">agenbarang.com</div></div></header>
+<main class="wrap">
+ <section class="intro"><div><h1>Daftar Barang</h1><p class="sub">Kelola nama barang, foto, dan harga dalam satu tempat.</p></div>
+ <div class="actions"><button onclick="openPassword('add')">＋ Entri Barang</button><button class="secondary" onclick="openPassword('change')">Ganti Kata Sandi</button></div></section>
+ <section class="stats">
+  <div class="stat"><small>Jumlah barang</small><strong id="count">0</strong></div>
+  <div class="stat"><small>Total nilai harga jual</small><strong id="total">Rp0</strong></div>
+  <div class="stat"><small>Status data</small><strong style="font-size:17px">Siap digunakan</strong></div>
+ </section>
+ <div class="toolbar"><input class="search" id="search" placeholder="Cari nama barang..." oninput="render()"><span class="muted">Harga dalam Rupiah (IDR)</span></div>
+ <div class="tablewrap"><table><thead><tr><th>Foto</th><th>Nama barang</th><th>Harga beli</th><th>Harga jual</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="rows"></tbody></table>
+ <div class="empty" id="empty"><strong>Belum ada data barang</strong>Tekan “Entri Barang” untuk mulai menambahkan barang.</div></div>
+</main>
+<footer>Informasi dan bantuan: <strong>Hubungi Dita — 082114030677</strong></footer>
+
+<div class="modal" id="passwordModal"><div class="dialog"><h2 id="passTitle">Masukkan kata sandi</h2>
+ <div class="field"><label for="passwordInput">Kata sandi</label><input id="passwordInput" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi"></div>
+ <div class="dialogactions"><button class="secondary" onclick="closeModal('passwordModal')">Batal</button><button onclick="checkPassword()">Lanjutkan</button></div>
+ <div class="note" id="passNote">Kata sandi awal: <strong>barang123</strong>. Silakan ganti melalui menu Ganti Kata Sandi.</div>
+</div></div>
+<div class="modal" id="itemModal"><div class="dialog"><h2 id="itemTitle">Entri Barang</h2>
+ <form id="itemForm"><div class="formgrid">
+  <div class="field full"><label for="name">Nama barang *</label><input id="name" required maxlength="100" placeholder="Contoh: Beras 5 kg"></div>
+  <div class="field"><label for="buy">Harga beli (Rp) *</label><input id="buy" type="number" min="0" step="1" required placeholder="0"></div>
+  <div class="field"><label for="sell">Harga jual (Rp) *</label><input id="sell" type="number" min="0" step="1" required placeholder="0"></div>
+  <div class="field full"><label for="photo">Foto barang</label><input id="photo" type="file" accept="image/*"><img id="preview" class="preview" alt="Pratinjau foto"></div>
+  <div class="field full"><label for="description">Keterangan</label><textarea id="description" rows="2" maxlength="300" placeholder="Catatan barang (opsional)"></textarea></div>
+ </div><div class="dialogactions"><button type="button" class="secondary" onclick="closeModal('itemModal')">Batal</button><button type="submit">Simpan Barang</button></div></form>
+</div></div>
+<div class="modal" id="changeModal"><div class="dialog"><h2>Ganti Kata Sandi</h2>
+ <form id="changeForm"><div class="field"><label>Kata sandi baru</label><input id="newPass" type="password" minlength="8" required autocomplete="new-password" placeholder="Minimal 8 karakter"></div>
+ <div class="field"><label>Ulangi kata sandi baru</label><input id="confirmPass" type="password" minlength="8" required autocomplete="new-password" placeholder="Ketik ulang kata sandi"></div>
+ <div class="dialogactions"><button type="button" class="secondary" onclick="closeModal('changeModal')">Batal</button><button type="submit">Simpan Kata Sandi</button></div></form>
+</div></div>
+<script>
+const DB='agenbarang_items_v1', PASS='agenbarang_password_v1';
+let items=JSON.parse(localStorage.getItem(DB)||'[]'), mode='add', editId=null, pendingPhoto='';
+const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
+function save(){localStorage.setItem(DB,JSON.stringify(items));render()}
+function render(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const filtered=items.filter(x=>x.name.toLowerCase().includes(q));
+ document.getElementById('count').textContent=items.length;
+ document.getElementById('total').textContent=money(items.reduce((s,x)=>s+Number(x.sell||0),0));
+ document.getElementById('empty').style.display=filtered.length?'none':'block';
+ document.getElementById('rows').innerHTML=filtered.map(x=>`<tr>
+ <td>${x.photo?`<img class="itemphoto" src="${x.photo}" alt="">`:'<div class="itemphoto"></div>'}</td>
+ <td><div class="itemname">${esc(x.name)}</div></td><td class="price">${money(x.buy)}</td><td class="price">${money(x.sell)}</td>
+ <td>${esc(x.description||'—')}</td><td><button class="secondary" onclick="startEdit('${x.id}')">Edit</button> <button class="danger" onclick="removeItem('${x.id}')">Hapus</button></td></tr>`).join('');
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openPassword(m,id=null){mode=m;editId=id;document.getElementById('passwordInput').value='';document.getElementById('passTitle').textContent=m==='change'?'Verifikasi untuk Ganti Kata Sandi':m==='edit'?'Verifikasi untuk Edit Barang':'Verifikasi untuk Entri Barang';document.getElementById('passwordModal').classList.add('show');setTimeout(()=>document.getElementById('passwordInput').focus(),50)}
+function checkPassword(){
+ const saved=localStorage.getItem(PASS)||'barang123';
+ if(document.getElementById('passwordInput').value!==saved){alert('Kata sandi salah. Coba lagi.');return}
+ closeModal('passwordModal');
+ if(mode==='change'){document.getElementById('changeForm').reset();document.getElementById('changeModal').classList.add('show')}
+ else openItemForm(mode==='edit');
+}
+function startEdit(id){openPassword('edit',id)}
+function removeItem(id){openPassword('delete',id)}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+function openItemForm(edit){
+ const x=edit?items.find(i=>i.id===editId):null;
+ document.getElementById('itemForm').reset();pendingPhoto=x?.photo||'';
+ document.getElementById('itemTitle').textContent=edit?'Edit Barang':'Entri Barang';
+ document.getElementById('name').value=x?.name||'';document.getElementById('buy').value=x?.buy??'';
+ document.getElementById('sell').value=x?.sell??'';document.getElementById('description').value=x?.description||'';
+ const p=document.getElementById('preview');p.src=pendingPhoto||'';p.style.display=pendingPhoto?'block':'none';
+ document.getElementById('itemModal').classList.add('show');
+}
+document.getElementById('photo').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('Pilih file gambar.');return}
+ if(f.size>2*1024*1024){alert('Ukuran foto maksimal 2 MB.');e.target.value='';return}
+ const r=new FileReader();r.onload=()=>{pendingPhoto=r.result;const p=document.getElementById('preview');p.src=pendingPhoto;p.style.display='block'};r.readAsDataURL(f);
+});
+document.getElementById('itemForm').addEventListener('submit',e=>{
+ e.preventDefault();const data={name:document.getElementById('name').value.trim(),buy:Number(document.getElementById('buy').value),sell:Number(document.getElementById('sell').value),description:document.getElementById('description').value.trim(),photo:pendingPhoto};
+ if(!data.name)return;
+ if(mode==='edit'){items=items.map(x=>x.id===editId?{...x,...data}:x)}
+ else items.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),...data});
+ try{save();closeModal('itemModal')}catch(err){alert('Penyimpanan penuh. Coba gunakan foto yang lebih kecil atau hapus beberapa foto.')}
+});
+function removeConfirmed(id){items=items.filter(x=>x.id!==id);save()}
+document.getElementById('changeForm').addEventListener('submit',e=>{
+ e.preventDefault();const a=document.getElementById('newPass').value,b=document.getElementById('confirmPass').value;
+ if(a!==b){alert('Kedua kata sandi tidak sama.');return}
+ localStorage.setItem(PASS,a);closeModal('changeModal');alert('Kata sandi berhasil diganti di browser ini.');
+});
+// Intercept delete after password verification.
+const oldCheck=checkPassword;
+checkPassword=function(){
+ const saved=localStorage.getItem(PASS)||'barang123';
+ if(document.getElementById('passwordInput').value!==saved){alert('Kata sandi salah. Coba lagi.');return}
+ const m=mode,id=editId;closeModal('passwordModal');
+ if(m==='delete'){if(confirm('Yakin ingin menghapus barang ini?'))removeConfirmed(id)}
+ else if(m==='change'){document.getElementById('changeForm').reset();document.getElementById('changeModal').classList.add('show')}
+ else openItemForm(m==='edit');
+};
+render();
+</script>
+</body></html>
